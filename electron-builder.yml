@@ -1,0 +1,31 @@
+appId: com.agendanote.app
+productName: AgendaNote
+copyright: Copyright © 2026 AgendaNote
+directories:
+  output: release
+files:
+  - electron/main.cjs
+  - backend/dist/**
+  - backend/package.json
+  - frontend/dist/**
+  - package.json
+  - node_modules/**
+  - '!node_modules/electron/**'
+  - '!node_modules/electron-builder/**'
+  - '!node_modules/@electron/**'
+  - '!node_modules/**/test/**'
+  - '!node_modules/**/*.md'
+  - '!node_modules/**/*.map'
+  - '!node_modules/**/dist/**/*.map'
+asar: true
+linux:
+  target:
+    - AppImage
+  category: Office
+  synopsis: Offline calendar-driven note app
+mac:
+  category: public.app-category.productivity
+win:
+  target:
+    - nsis
+publish: null
