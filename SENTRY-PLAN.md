@@ -31,7 +31,7 @@ TypeScript + Node (Express/Fastify) backend, React + Vite frontend, SQLite (bett
 - [x] 5. Implement auto-note creation: event -> markdown note with frontmatter (time block, attendees), linked both ways; test note generation
 - [x] 6. Implement voice memo recorder (MediaRecorder) per time block, store audio files locally, link to note; test recording/playback flow
 - [x] 7. Integrate local LLM (Ollama) for summaries: input transcript/notes, output structured summary (decisions, action items); test with a mock LLM and a real local model
-- [ ] 8. Build daily-note rollup: events + memos + summaries for the day, with one-click links; test rollup generation
+- [x] 8. Build daily-note rollup: events + memos + summaries for the day, with one-click links; test rollup generation
 - [ ] 9. Add search across notes/memos/summaries (SQLite FTS5) and keyboard navigation; test search queries
 - [ ] 10. Package as desktop app with Electron (or Tauri), offline packaging, auto-updater-free build; verify offline launch
 - [ ] 11. Write README: install, run dev, run desktop, configure Ollama, import ICS, and how to wrap the core logic (schema/API/LLM service) as an Obsidian plugin later
