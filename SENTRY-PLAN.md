@@ -24,7 +24,7 @@ Task: AgendaNote: Calendar-driven note app that auto-creates notes from calendar
 TypeScript + Node (Express/Fastify) backend, React + Vite frontend, SQLite (better-sqlite3) storage, Electron for desktop packaging, Ollama (local LLM) for summaries, Web Audio API for voice recording
 
 ## Steps
-- [ ] 1. Scaffold TypeScript monorepo (frontend/backend) with Vite, React, Fastify, better-sqlite3, Vitest; add test script and CI-ready npm scripts
+- [x] 1. Scaffold TypeScript monorepo (frontend/backend) with Vite, React, Fastify, better-sqlite3, Vitest; add test script and CI-ready npm scripts
 - [ ] 2. Design SQLite schema (events, notes, memos, summaries, links) and write migration + seed scripts with tests
 - [ ] 3. Build calendar API: CRUD events, ICS import, week/day/month queries; unit-test with sample ICS fixtures
 - [ ] 4. Build calendar UI (month/week/day views) with event click-to-open and auto-note-creation on event selection
