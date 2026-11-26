@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import Calendar, { iso } from './components/Calendar';
 import NotePanel from './components/NotePanel';
+import DailyRollup from './components/DailyRollup';
 import { fetchEvents, type CalEvent } from './api';
 
-type View = 'month' | 'week' | 'day';
+type View = 'month' | 'week' | 'day' | 'daily';
 
 export default function App() {
   const [view, setView] = useState<View>('month');
@@ -14,7 +15,7 @@ export default function App() {
 
   const load = useCallback(async () => {
     try {
-      const r = await fetchEvents(view, iso(cursor));
+      const r = await fetchEvents(view === 'daily' ? 'day' : view, iso(cursor));
       setEvents(r.events);
       setError(null);
     } catch (e) { setError(String(e)); }
@@ -42,7 +43,10 @@ export default function App() {
           onViewChange={setView}
           onToday={() => setCursor(new Date())}
         />
-        <NotePanel event={selected} />
+        <button className="daily-toggle" onClick={() => setView(v => v === 'daily' ? 'month' : 'daily')}>Daily rollup</button>
+        {view === 'daily'
+          ? <DailyRollup date={iso(cursor)} />
+          : <NotePanel event={selected} />}
       </div>
     </main>
   );

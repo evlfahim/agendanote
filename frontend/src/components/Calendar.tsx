@@ -1,13 +1,13 @@
 import type { CalEvent } from '../api';
 
 interface Props {
-  view: 'month' | 'week' | 'day';
+  view: 'month' | 'week' | 'day' | 'daily';
   cursor: Date;
   events: CalEvent[];
   selectedId: string | null;
   onSelect: (ev: CalEvent) => void;
   onNavigate: (dir: -1 | 1) => void;
-  onViewChange: (v: 'month' | 'week' | 'day') => void;
+  onViewChange: (v: 'month' | 'week' | 'day' | 'daily') => void;
   onToday: () => void;
 }
 

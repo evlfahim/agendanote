@@ -45,3 +45,15 @@ export async function createSummary(eventId: string, body: { transcript?: string
 export async function listSummaries(eventId: string): Promise<{ summaries: Summary[] }> {
   return j(await fetch(`/api/events/${eventId}/summaries`));
 }
+export interface DailyEvent {
+  event: CalEvent;
+  note: Note | null;
+  memos: Memo[];
+  summaries: Summary[];
+}
+export async function fetchDaily(date: string): Promise<{ date: string; events: DailyEvent[] }> {
+  return j(await fetch(`/api/daily/${date}`));
+}
+export async function getOrCreateDailyNote(date: string): Promise<Note> {
+  return j(await fetch(`/api/daily/${date}/note`, { method: 'POST' }));
+}
