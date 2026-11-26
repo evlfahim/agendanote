@@ -1,0 +1,1 @@
+- 2026-11-26 08:31 Step 1 done: Scaffolded TypeScript monorepo: npm workspaces with backend (Fastify + better-sqlite3, tsx, Vitest) and frontend (React + Vite + Vitest + Testing Library). Root scripts: dev, build, test, typecheck, lint, start. Backend health endpoint with test; frontend App smoke test. All tests pass, build and typecheck succeed. Committed.

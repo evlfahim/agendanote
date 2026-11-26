@@ -20,3 +20,12 @@ npm run dev        # backend on :3001, frontend on :5173 (proxied /api)
 ## Layout
 - `backend/` — Fastify API (`src/app.ts`, `src/index.ts`), tests in `backend/test/`
 - `frontend/` — React app (`src/App.tsx`), tests in `frontend/test/`
+
+## Database
+
+SQLite via better-sqlite3. Schema lives in `backend/src/db/schema.ts` (versioned migrations), applied by `backend/src/db/database.ts`.
+
+- `npm run migrate -w backend -- <path>` — apply migrations (default `agendanote.db`)
+- `npm run seed -w backend -- <path>` — insert sample events/notes/memos/summaries (idempotent)
+
+Tables: `events`, `notes`, `memos`, `summaries`, `links`, `schema_migrations`. Foreign keys enforced; notes link to events both ways via `links`.
