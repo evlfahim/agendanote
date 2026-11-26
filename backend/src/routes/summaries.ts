@@ -30,8 +30,8 @@ export function registerSummaries(app: FastifyInstance, db: Database.Database, l
     let result;
     try {
       result = await llm.summarize({ title: ev.title, transcript, notes });
-    } catch (err) {
-      return reply.code(502).send({ error: 'LLM request failed', detail: String(err) });
+    } catch {
+      return reply.code(503).send({ error: 'Ollama not reachable', message: 'The local LLM (Ollama) is not reachable. Start Ollama and try again.' });
     }
 
     const sid = randomUUID();

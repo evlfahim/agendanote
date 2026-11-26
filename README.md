@@ -45,6 +45,8 @@ Summaries are generated fully offline via a local Ollama server.
 4. In the app, open an event note, paste a transcript/notes into the "Meeting summary" panel and click "Generate summary".
 
 The backend exposes `POST /api/events/:id/summaries` (body: `{ transcript?, notes? }`), `GET /api/events/:id/summaries`, `GET /api/summaries/:id`.
+If Ollama is unreachable, the endpoint returns `503 { "error": "Ollama not reachable", "message": "..." }` (no internal error details).
+
 Tests use a deterministic `MockLLMClient`; no network or model is required for the test suite.
 
 ## Desktop app (Electron)

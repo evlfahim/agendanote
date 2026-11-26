@@ -45,11 +45,13 @@ describe('summaries', () => {
     expect(res.statusCode).toBe(404);
   });
 
-  it('returns 502 when LLM fails', async () => {
-    const failing = { summarize: async () => { throw new Error('boom'); } };
+  it('returns 503 with clean message when LLM is unreachable', async () => {
+    const failing = { summarize: async () => { throw new Error('TypeError: fetch failed'); } };
     const app2 = await buildApp(db, { llm: failing });
     const res = await app2.inject({ method: 'POST', url: `/api/events/${eventId}/summaries`, payload: {} });
-    expect(res.statusCode).toBe(502);
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error).toBe('Ollama not reachable');
+    expect(JSON.stringify(res.json())).not.toContain('fetch failed');
     await app2.close();
   });
 });
