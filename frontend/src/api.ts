@@ -18,3 +18,20 @@ export async function getOrCreateNote(eventId: string): Promise<Note> {
 export async function updateNote(id: string, body: { title?: string; body?: string }): Promise<Note> {
   return j(await fetch(`/api/notes/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
 }
+export interface Memo {
+  id: string; event_id: string; note_id: string | null; filename: string;
+  duration_ms: number; mime_type: string; created_at: string;
+}
+export async function listMemos(eventId: string): Promise<{ memos: Memo[] }> {
+  return j(await fetch(`/api/events/${eventId}/memos`));
+}
+export async function uploadMemo(eventId: string, blob: Blob, durationMs: number): Promise<Memo> {
+  const fd = new FormData();
+  fd.append('audio', blob, 'memo.webm');
+  fd.append('duration_ms', String(durationMs));
+  return j(await fetch(`/api/events/${eventId}/memos`, { method: 'POST', body: fd }));
+}
+export async function deleteMemo(id: string): Promise<void> {
+  await fetch(`/api/memos/${id}`, { method: 'DELETE' });
+}
+export function memoAudioUrl(id: string): string { return `/api/memos/${id}/audio`; }
