@@ -27,7 +27,7 @@ TypeScript + Node (Express/Fastify) backend, React + Vite frontend, SQLite (bett
 - [x] 1. Scaffold TypeScript monorepo (frontend/backend) with Vite, React, Fastify, better-sqlite3, Vitest; add test script and CI-ready npm scripts
 - [x] 2. Design SQLite schema (events, notes, memos, summaries, links) and write migration + seed scripts with tests
 - [x] 3. Build calendar API: CRUD events, ICS import, week/day/month queries; unit-test with sample ICS fixtures
-- [ ] 4. Build calendar UI (month/week/day views) with event click-to-open and auto-note-creation on event selection
+- [x] 4. Build calendar UI (month/week/day views) with event click-to-open and auto-note-creation on event selection
 - [ ] 5. Implement auto-note creation: event -> markdown note with frontmatter (time block, attendees), linked both ways; test note generation
 - [ ] 6. Implement voice memo recorder (MediaRecorder) per time block, store audio files locally, link to note; test recording/playback flow
 - [ ] 7. Integrate local LLM (Ollama) for summaries: input transcript/notes, output structured summary (decisions, action items); test with a mock LLM and a real local model
