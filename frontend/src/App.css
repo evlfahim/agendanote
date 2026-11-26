@@ -57,3 +57,11 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color
 .daily-panel { padding: 12px; overflow-y: auto; }
 .daily-event { border-top: 1px solid #ddd; padding: 8px 0; }
 .daily-summary { background: #f7f7f7; padding: 6px; border-radius: 6px; margin-top: 6px; }
+.search-panel { padding: 0.5rem 1rem; }
+.search-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+.search-results { list-style: none; margin: 0.25rem 0 0; padding: 0; border: 1px solid #ddd; border-radius: 6px; max-height: 320px; overflow-y: auto; background: #fff; }
+.search-item { display: block; width: 100%; text-align: left; padding: 0.4rem 0.6rem; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee; }
+.search-item.active { background: #e8f0fe; }
+.search-kind { display: inline-block; font-size: 0.7rem; text-transform: uppercase; color: #666; background: #eee; border-radius: 4px; padding: 0 0.3rem; margin-right: 0.4rem; }
+.search-title { font-weight: 600; margin-right: 0.4rem; }
+.search-snippet { color: #555; font-size: 0.85rem; }

@@ -28,7 +28,13 @@ SQLite via better-sqlite3. Schema lives in `backend/src/db/schema.ts` (versioned
 - `npm run migrate -w backend -- <path>` — apply migrations (default `agendanote.db`)
 - `npm run seed -w backend -- <path>` — insert sample events/notes/memos/summaries (idempotent)
 
-Tables: `events`, `notes`, `memos`, `summaries`, `links`, `schema_migrations`. Foreign keys enforced; notes link to events both ways via `links`.
+Tables: `events`, `notes`, `memos`, `summaries`, `links`, `schema_migrations`.
+
+## Search
+Full-text search across notes, summaries and memos via SQLite FTS5 (migration v2, kept in sync by triggers).
+
+- `GET /api/search?q=<query>&limit=<n>` — returns `{ notes, summaries, memos }` with snippets.
+- The frontend search bar (top of the app) supports ↑/↓ to move through results and Enter to open the linked event. Foreign keys enforced; notes link to events both ways via `links`.
 
 ## Local LLM summaries (Ollama)
 Summaries are generated fully offline via a local Ollama server.

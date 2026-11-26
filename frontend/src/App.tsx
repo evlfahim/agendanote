@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Calendar, { iso } from './components/Calendar';
 import NotePanel from './components/NotePanel';
 import DailyRollup from './components/DailyRollup';
-import { fetchEvents, type CalEvent } from './api';
+import { fetchEvents, fetchEvent, type CalEvent } from './api';
+import SearchPanel from './components/SearchPanel';
 
 type View = 'month' | 'week' | 'day' | 'daily';
 
@@ -12,6 +13,14 @@ export default function App() {
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [selected, setSelected] = useState<CalEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const openEvent = async (id: string) => {
+    try {
+      const ev = await fetchEvent(id);
+      setSelected(ev);
+      setCursor(new Date(ev.start_time));
+    } catch (e) { setError(String(e)); }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -34,6 +43,7 @@ export default function App() {
   return (
     <main className="app">
       <header className="app-header"><h1>AgendaNote</h1></header>
+      <SearchPanel onSelectEvent={openEvent} />
       {error && <p className="error">{error}</p>}
       <div className="layout">
         <Calendar

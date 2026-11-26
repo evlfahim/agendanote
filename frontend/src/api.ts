@@ -57,3 +57,15 @@ export async function fetchDaily(date: string): Promise<{ date: string; events: 
 export async function getOrCreateDailyNote(date: string): Promise<Note> {
   return j(await fetch(`/api/daily/${date}/note`, { method: 'POST' }));
 }
+export interface SearchResult {
+  q: string;
+  notes: { id: string; title: string; kind: string; date: string | null; event_id: string | null; snippet: string }[];
+  summaries: { id: string; event_id: string; model: string; snippet: string }[];
+  memos: { id: string; event_id: string; duration_ms: number; mime_type: string; snippet: string }[];
+}
+export async function search(q: string): Promise<SearchResult> {
+  return j(await fetch(`/api/search?q=${encodeURIComponent(q)}`));
+}
+export async function fetchEvent(id: string): Promise<CalEvent> {
+  return j(await fetch(`/api/events/${id}`));
+}
