@@ -57,3 +57,26 @@ Fully offline packaging — no auto-updater, no telemetry, no network calls.
 The Electron main process (`electron/main.cjs`) starts the backend in-process on a loopback port, stores the SQLite DB and voice memos under the OS user-data dir (`app.getPath('userData')/data`), and loads the built frontend in a sandboxed `BrowserWindow` (contextIsolation on, nodeIntegration off, single-instance lock). Native deps (better-sqlite3) are rebuilt for the Electron ABI by electron-builder automatically.
 
 Note: running as root on Linux requires `--no-sandbox` (e.g. `release/linux-unpacked/agendanote --no-sandbox`); normal desktop users do not need this.
+
+## Importing ICS calendars
+Events can be imported from an `.ics` file (e.g. exported from Google Calendar, Apple Calendar, or any CalDAV client).
+
+- API: `POST /api/events/import-ics` with JSON body `{ "ics": "<raw ICS text>" }` — returns `201 { "imported": <n> }`.
+- Example (curl):
+  ```sh
+  curl -X POST http://localhost:3001/api/events/import-ics \
+    -H 'content-type: application/json' \
+    -d "$(python3 -c 'import json,sys; print(json.dumps({"ics": open("sample.ics").read()}))')"
+  ```
+- The backend parses `VEVENT` entries (title, description, start/end, location, attendees) and stores them with `source = 'ics'`. Imported events appear in the calendar immediately and auto-spawn notes like any other event.
+- Sample fixture: `backend/test/fixtures/sample.ics`.
+
+## Wrapping the core as an Obsidian plugin (later)
+The core logic is deliberately decoupled from the React UI so it can be embedded in an Obsidian plugin:
+
+- **Schema / storage** — `backend/src/db/schema.ts` (versioned migrations) and `backend/src/db/database.ts` (open/migrate). In Obsidian, point the DB at the vault's `.obsidian/` or a plugin data folder and reuse the same migration runner.
+- **API layer** — `backend/src/app.ts` builds a Fastify instance; routes live in `backend/src/routes/*.ts` (events, notes, memos, summaries, daily, search). Each route module is a plain function taking `(app, db, ...)`, so the same handlers can be mounted on an in-process HTTP server or called directly as functions.
+- **LLM service** — `backend/src/llm.ts` defines the `LLMClient` interface (`summarize(input): Promise<SummaryResult>`) with `OllamaClient` (real local model) and `MockLLMClient` (deterministic, for tests). An Obsidian plugin can import this module and swap in its own client (e.g. a plugin-managed Ollama instance) without touching the rest of the code.
+- **Note generation** — `backend/src/routes/notes.ts` / note-generation logic produces markdown with frontmatter (time block, attendees) and links both ways via the `links` table; the same generator can write notes directly into the vault.
+
+Suggested plugin shape: a small Obsidian plugin that (1) opens the SQLite DB (or a vault-local JSON store), (2) reuses `parseICS` + the events route logic for calendar import, (3) calls `LLMClient.summarize` for meeting summaries, and (4) writes notes into the vault via the Obsidian vault API. No network calls are required beyond the local Ollama host.
