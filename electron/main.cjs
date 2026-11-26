@@ -8,7 +8,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const isDev = !app.isPackaged;
-const ROOT = isDev ? path.resolve(__dirname, '..') : process.resourcesPath;
+const ROOT = isDev ? path.resolve(__dirname, '..') : app.getAppPath();
 const FRONTEND_DIST = path.join(ROOT, 'frontend', 'dist');
 
 let mainWindow = null;

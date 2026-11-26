@@ -46,3 +46,14 @@ Summaries are generated fully offline via a local Ollama server.
 
 The backend exposes `POST /api/events/:id/summaries` (body: `{ transcript?, notes? }`), `GET /api/events/:id/summaries`, `GET /api/summaries/:id`.
 Tests use a deterministic `MockLLMClient`; no network or model is required for the test suite.
+
+## Desktop app (Electron)
+Fully offline packaging — no auto-updater, no telemetry, no network calls.
+
+- `npm run start:desktop` — build and launch the Electron app in dev mode
+- `npm run pack:desktop` — build and package an unpacked app into `release/linux-unpacked/`
+- `npm run dist:desktop` — build and produce an installer (AppImage on Linux)
+
+The Electron main process (`electron/main.cjs`) starts the backend in-process on a loopback port, stores the SQLite DB and voice memos under the OS user-data dir (`app.getPath('userData')/data`), and loads the built frontend in a sandboxed `BrowserWindow` (contextIsolation on, nodeIntegration off, single-instance lock). Native deps (better-sqlite3) are rebuilt for the Electron ABI by electron-builder automatically.
+
+Note: running as root on Linux requires `--no-sandbox` (e.g. `release/linux-unpacked/agendanote --no-sandbox`); normal desktop users do not need this.
