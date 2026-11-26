@@ -10,6 +10,9 @@ interface MemoRow {
   duration_ms: number; mime_type: string; created_at: string;
 }
 
+const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_DURATION_MS = 4 * 60 * 60 * 1000;
+
 const EXT_BY_MIME: Record<string, string> = {
   'audio/webm': '.webm', 'audio/ogg': '.ogg', 'audio/mp4': '.m4a',
   'audio/mpeg': '.mp3', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/aac': '.aac',
@@ -37,16 +40,48 @@ export function registerMemos(app: FastifyInstance, db: Database.Database, memoD
 
     const data = await req.file();
     if (!data) return reply.code(400).send({ error: 'audio file required' });
-    const mime = (data.mimetype || 'audio/webm').split(';')[0].trim();
-    const ext = EXT_BY_MIME[mime] ?? '.webm';
+    const mime = (data.mimetype || '').split(';')[0].trim().toLowerCase();
+    if (!mime || !(mime in EXT_BY_MIME)) {
+      return reply.code(415).send({ error: 'unsupported audio type', message: `allowed: ${Object.keys(EXT_BY_MIME).join(', ')}` });
+    }
+    const fields = data.fields as Record<string, { value?: string } | undefined>;
+    const durationRaw = fields?.duration_ms?.value;
+    let duration_ms = 0;
+    if (durationRaw !== undefined && durationRaw !== '') {
+      const parsed = Number(durationRaw);
+      if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > MAX_DURATION_MS) {
+        return reply.code(400).send({ error: 'invalid duration_ms', message: `must be an integer between 0 and ${MAX_DURATION_MS}` });
+      }
+      duration_ms = parsed;
+    }
+    const ext = EXT_BY_MIME[mime];
     const id2 = randomUUID();
     const filename = `${id2}${ext}`;
     const dest = join(dir, filename);
-    await pipeline(data.file, (await import('node:fs')).createWriteStream(dest));
-
-    const fields = data.fields as Record<string, { value?: string } | undefined>;
-    const durationRaw = fields?.duration_ms?.value;
-    const duration_ms = Math.max(0, parseInt(durationRaw ?? '0', 10) || 0);
+    let bytes = 0;
+    try {
+      const { createWriteStream } = await import('node:fs');
+      const ws = createWriteStream(dest);
+      data.file.on('data', (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > MAX_BYTES) {
+          ws.destroy();
+          data.file.destroy();
+        }
+      });
+      await pipeline(data.file, ws);
+    } catch {
+      if (existsSync(dest)) unlinkSync(dest);
+      return reply.code(413).send({ error: 'file too large', message: `max ${MAX_BYTES} bytes` });
+    }
+    if (bytes === 0) {
+      if (existsSync(dest)) unlinkSync(dest);
+      return reply.code(400).send({ error: 'empty file' });
+    }
+    if (bytes > MAX_BYTES) {
+      if (existsSync(dest)) unlinkSync(dest);
+      return reply.code(413).send({ error: 'file too large', message: `max ${MAX_BYTES} bytes` });
+    }
 
     const note = db.prepare('SELECT id FROM notes WHERE event_id = ?').get(id) as { id: string } | undefined;
     db.prepare(`INSERT INTO memos (id, event_id, note_id, filename, duration_ms, mime_type) VALUES (?, ?, ?, ?, ?, ?)`)

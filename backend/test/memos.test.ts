@@ -74,3 +74,29 @@ describe('memos', () => {
     expect(res.statusCode).toBe(404);
   });
 });
+
+describe('memo upload validation', () => {
+  it('rejects non-audio MIME with 415', async () => {
+    const { payload, headers } = multipartBody('fake.txt', Buffer.from('hello'), 'text/plain');
+    const res = await app.inject({ method: 'POST', url: `/api/events/${eventId}/memos`, payload, headers });
+    expect(res.statusCode).toBe(415);
+  });
+
+  it('rejects invalid duration_ms with 400', async () => {
+    const { payload, headers } = multipartBody('m.webm', Buffer.from('audio'), 'audio/webm', { duration_ms: 'not-a-number' });
+    const res = await app.inject({ method: 'POST', url: `/api/events/${eventId}/memos`, payload, headers });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects oversized duration_ms with 400', async () => {
+    const { payload, headers } = multipartBody('m.webm', Buffer.from('audio'), 'audio/webm', { duration_ms: String(5 * 60 * 60 * 1000) });
+    const res = await app.inject({ method: 'POST', url: `/api/events/${eventId}/memos`, payload, headers });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects empty file with 400', async () => {
+    const { payload, headers } = multipartBody('m.webm', Buffer.alloc(0), 'audio/webm');
+    const res = await app.inject({ method: 'POST', url: `/api/events/${eventId}/memos`, payload, headers });
+    expect(res.statusCode).toBe(400);
+  });
+});
