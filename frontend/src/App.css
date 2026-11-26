@@ -1,2 +1,40 @@
 body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color: #1a1a1a; }
-.app { max-width: 720px; margin: 4rem auto; padding: 0 1rem; }
+.app { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+.app-header h1 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+.layout { display: grid; grid-template-columns: 1fr 380px; gap: 1rem; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.calendar { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 0.75rem; }
+.cal-header { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.cal-header h2 { font-size: 1.1rem; margin: 0; flex: 1; }
+.cal-header button { border: 1px solid #ddd; background: #fff; border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; }
+.view-switch { display: flex; gap: 0.25rem; }
+.view-switch button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dow { font-size: 0.7rem; text-transform: uppercase; color: #666; padding: 0.25rem; }
+.cell { min-height: 90px; border: 1px solid #eee; border-radius: 4px; padding: 0.25rem; background: #fff; }
+.cell.muted { background: #fafafa; color: #aaa; }
+.cell.today { outline: 2px solid #4f7cff; }
+.cell-date { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
+.event-chip { display: block; width: 100%; text-align: left; font-size: 0.72rem; background: #e8edff; border: none; border-radius: 4px; padding: 0.15rem 0.3rem; margin-bottom: 0.15rem; cursor: pointer; }
+.event-chip.selected { background: #4f7cff; color: #fff; }
+.more { font-size: 0.7rem; color: #666; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.week-col { border: 1px solid #eee; border-radius: 6px; padding: 0.4rem; min-height: 200px; }
+.week-col.today { outline: 2px solid #4f7cff; }
+.week-col-head { font-size: 0.75rem; font-weight: 600; margin-bottom: 0.4rem; }
+.chip-time { display: block; font-size: 0.65rem; color: #555; }
+.day-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+.day-event { display: flex; flex-direction: column; text-align: left; border: 1px solid #e5e5e5; border-radius: 6px; padding: 0.6rem; background: #fff; cursor: pointer; }
+.day-event.selected { border-color: #4f7cff; background: #eef2ff; }
+.day-event .loc { font-size: 0.8rem; color: #555; }
+.note-panel { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 0.75rem; }
+.note-panel.empty { color: #777; }
+.note-head h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.note-meta { font-size: 0.75rem; color: #666; }
+.attendees { font-size: 0.75rem; color: #555; margin: 0.5rem 0; }
+.note-body { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; resize: vertical; }
+.note-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+.note-actions button { background: #1a1a1a; color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
+.saved { color: #2a7d2a; font-size: 0.8rem; }
+.error { color: #b00020; }
+.empty { color: #777; }
