@@ -13,16 +13,22 @@ function fmtTime(iso: string): string {
   return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+function yamlScalar(v: string): string {
+  if (v === '') return "''";
+  if (/^[A-Za-z0-9_./:@+-]+$/.test(v) && !/^(true|false|null)$/i.test(v)) return v;
+  return `'${v.replace(/'/g, "''")}'`;
+}
+
 export function buildEventNote(ev: EventRow): { title: string; body: string } {
   const attendees: string[] = JSON.parse(ev.attendees || '[]');
   const lines: string[] = [
     '---',
-    `title: ${ev.title}`,
-    `event_id: ${ev.id}`,
-    `start: ${ev.start_time}`,
-    `end: ${ev.end_time}`,
-    `location: ${ev.location || ''}`,
-    `attendees: [${attendees.join(', ')}]`,
+    `title: ${yamlScalar(ev.title)}`,
+    `event_id: ${yamlScalar(ev.id)}`,
+    `start: ${yamlScalar(ev.start_time)}`,
+    `end: ${yamlScalar(ev.end_time)}`,
+    `location: ${yamlScalar(ev.location || '')}`,
+    `attendees: [${attendees.map(yamlScalar).join(', ')}]`,
     '---',
     '',
     `# ${ev.title}`,
