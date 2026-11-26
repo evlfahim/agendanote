@@ -2,6 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import type Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
 import { parseICS } from '../ics.js';
+import { existsSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { memoDirFor } from './memos.js';
 
 interface EventRow {
   id: string; title: string; description: string; start_time: string; end_time: string;
@@ -34,7 +37,7 @@ function rangeFor(view: string, date: string): { start: string; end: string } {
   return { start: fmt(start), end: fmt(end) };
 }
 
-export function registerEvents(app: FastifyInstance, db: Database.Database) {
+export function registerEvents(app: FastifyInstance, db: Database.Database, memoDir?: string) {
   app.get('/api/events', async (req) => {
     const q = req.query as { view?: string; date?: string };
     const view = q.view ?? 'month';
@@ -84,9 +87,35 @@ export function registerEvents(app: FastifyInstance, db: Database.Database) {
 
   app.delete('/api/events/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
-    const r = db.prepare('DELETE FROM events WHERE id = ?').run(id);
-    if (r.changes === 0) return reply.code(404).send({ error: 'not found' });
-    return { deleted: true };
+    const ev = db.prepare('SELECT id FROM events WHERE id = ?').get(id);
+    if (!ev) return reply.code(404).send({ error: 'not found' });
+
+    const dir = memoDirFor(memoDir);
+    const memos = db.prepare('SELECT id, filename FROM memos WHERE event_id = ?').all(id) as { id: string; filename: string }[];
+    const notes = db.prepare('SELECT id FROM notes WHERE event_id = ?').all(id) as { id: string }[];
+    const summaries = db.prepare('SELECT id FROM summaries WHERE event_id = ?').all(id) as { id: string }[];
+    const noteIds = notes.map(n => n.id);
+    const memoIds = memos.map(m => m.id);
+    const summaryIds = summaries.map(s => s.id);
+
+    const tx = db.transaction(() => {
+      // links involving the event, its notes, memos, summaries
+      const ids = [id, ...noteIds, ...memoIds, ...summaryIds];
+      const placeholders = ids.map(() => '?').join(',');
+      db.prepare(`DELETE FROM links WHERE from_id IN (${placeholders}) OR to_id IN (${placeholders})`).run(...ids, ...ids);
+      // memos (rows); files deleted after tx
+      db.prepare('DELETE FROM memos WHERE event_id = ?').run(id);
+      db.prepare('DELETE FROM summaries WHERE event_id = ?').run(id);
+      db.prepare('DELETE FROM notes WHERE event_id = ?').run(id);
+      db.prepare('DELETE FROM events WHERE id = ?').run(id);
+    });
+    tx();
+
+    for (const m of memos) {
+      const p = join(dir, m.filename);
+      if (existsSync(p)) unlinkSync(p);
+    }
+    return { deleted: true, removed: { notes: notes.length, memos: memos.length, summaries: summaries.length } };
   });
 
   app.post('/api/events/import-ics', async (req, reply) => {

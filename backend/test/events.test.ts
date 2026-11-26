@@ -86,3 +86,39 @@ describe('ICS import', () => {
     expect(offsite.start_time).toBe('2026-12-01T00:00:00');
   });
 });
+
+describe('cascade delete', () => {
+  it('removes notes, links, memos, summaries and memo files', async () => {
+    const memoDir = join(dir, 'memos');
+    const app2 = await buildApp(db, { memoDir });
+    const create = await app2.inject({ method: 'POST', url: '/api/events', payload: { title: 'Del', start_time: '2026-11-30T10:00:00', end_time: '2026-11-30T11:00:00' } });
+    const ev = create.json();
+    const note = (await app2.inject({ method: 'POST', url: `/api/events/${ev.id}/note` })).json();
+    // memo upload
+    const boundary = '----testboundary';
+    const audio = Buffer.from('fake-audio-bytes');
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.webm"\r\nContent-Type: audio/webm\r\n\r\n`),
+      audio,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const memo = await app2.inject({ method: 'POST', url: `/api/events/${ev.id}/memos`, headers: { 'content-type': `multipart/form-data; boundary=${boundary}` }, payload });
+    expect(memo.statusCode).toBe(201);
+    const memoRow = memo.json();
+    const memoPath = join(memoDir, memoRow.filename);
+    const { existsSync } = await import('node:fs');
+    expect(existsSync(memoPath)).toBe(true);
+    // summary row directly
+    db.prepare(`INSERT INTO summaries (id, event_id, note_id, transcript, summary_md, decisions, action_items, model) VALUES ('s1', ?, ?, '', 'sum', '[]', '[]', 'mock')`).run(ev.id, note.id);
+
+    const del = await app2.inject({ method: 'DELETE', url: `/api/events/${ev.id}` });
+    expect(del.statusCode).toBe(200);
+    expect(del.json().removed).toEqual({ notes: 1, memos: 1, summaries: 1 });
+    expect(db.prepare('SELECT * FROM notes WHERE event_id = ?').all(ev.id)).toHaveLength(0);
+    expect(db.prepare('SELECT * FROM memos WHERE event_id = ?').all(ev.id)).toHaveLength(0);
+    expect(db.prepare('SELECT * FROM summaries WHERE event_id = ?').all(ev.id)).toHaveLength(0);
+    expect(db.prepare('SELECT * FROM links WHERE from_id = ? OR to_id = ?').all(ev.id, ev.id)).toHaveLength(0);
+    expect(existsSync(memoPath)).toBe(false);
+    await app2.close();
+  });
+});

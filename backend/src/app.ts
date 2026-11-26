@@ -16,7 +16,7 @@ export async function buildApp(db?: Database.Database, opts?: { memoDir?: string
   app.get('/api/health', async () => ({ status: 'ok', service: 'agendanote-backend' }));
 
   if (db) {
-    registerEvents(app, db);
+    registerEvents(app, db, opts?.memoDir);
     registerNotes(app, db);
     registerMemos(app, db, opts?.memoDir);
     registerSummaries(app, db, opts?.llm ?? defaultLLMClient());
