@@ -4,6 +4,7 @@ import NotePanel from './components/NotePanel';
 import DailyRollup from './components/DailyRollup';
 import { fetchEvents, fetchEvent, type CalEvent } from './api';
 import SearchPanel from './components/SearchPanel';
+import NewEventModal from './components/NewEventModal';
 
 type View = 'month' | 'week' | 'day' | 'daily';
 
@@ -13,6 +14,7 @@ export default function App() {
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [selected, setSelected] = useState<CalEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showNew, setShowNew] = useState(false);
 
   const openEvent = async (id: string) => {
     try {
@@ -42,7 +44,7 @@ export default function App() {
 
   return (
     <main className="app">
-      <header className="app-header"><h1>AgendaNote</h1></header>
+      <header className="app-header"><h1>AgendaNote</h1><button className="new-event-btn" onClick={() => setShowNew(true)}>+ New event</button></header>
       <SearchPanel onSelectEvent={openEvent} />
       {error && <p className="error">{error}</p>}
       <div className="layout">
@@ -54,7 +56,8 @@ export default function App() {
           onToday={() => setCursor(new Date())}
         />
         <button className="daily-toggle" onClick={() => setView(v => v === 'daily' ? 'month' : 'daily')}>Daily rollup</button>
-        {view === 'daily'
+        {showNew && <NewEventModal onClose={() => setShowNew(false)} onCreated={load} />}
+      {view === 'daily'
           ? <DailyRollup date={iso(cursor)} />
           : <NotePanel event={selected} />}
       </div>

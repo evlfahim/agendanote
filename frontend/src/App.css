@@ -65,3 +65,9 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color
 .search-kind { display: inline-block; font-size: 0.7rem; text-transform: uppercase; color: #666; background: #eee; border-radius: 4px; padding: 0 0.3rem; margin-right: 0.4rem; }
 .search-title { font-weight: 600; margin-right: 0.4rem; }
 .search-snippet { color: #555; font-size: 0.85rem; }
+.new-event-btn { margin-left: auto; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal { background: var(--panel, #fff); padding: 1.25rem; border-radius: 8px; display: flex; flex-direction: column; gap: .6rem; min-width: 320px; }
+.modal label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+.app-header { display: flex; align-items: center; gap: 1rem; }

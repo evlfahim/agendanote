@@ -36,6 +36,6 @@ TypeScript + Node (Express/Fastify) backend, React + Vite frontend, SQLite (bett
 - [x] 10. Package as desktop app with Electron (or Tauri), offline packaging, auto-updater-free build; verify offline launch
 - [x] 11. Write README: install, run dev, run desktop, configure Ollama, import ICS, and how to wrap the core logic (schema/API/LLM service) as an Obsidian plugin later
 - [x] 12. Add cascade cleanup (or explicit orphan handling) when deleting an event: remove/unlink notes, links, memos and their files, and fix the event_id inconsistency between DB and API
-- [ ] 13. Document the actual POST /api/events schema (start_time/end_time) in README and align the frontend/API contract
+- [x] 13. Document the actual POST /api/events schema (start_time/end_time) in README and align the frontend/API contract
 - [ ] 14. Return a clean 503 'Ollama not reachable' error from the summaries endpoint instead of leaking internal fetch errors
 - [ ] 15. Validate memo uploads (MIME type, size, duration) and gitignore/remove the stray agendanote.db in repo root

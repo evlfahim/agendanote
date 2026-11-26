@@ -69,3 +69,14 @@ export async function search(q: string): Promise<SearchResult> {
 export async function fetchEvent(id: string): Promise<CalEvent> {
   return j(await fetch(`/api/events/${id}`));
 }
+export interface NewEvent {
+  title: string;
+  start_time: string;
+  end_time: string;
+  description?: string;
+  location?: string;
+  attendees?: string[];
+}
+export async function createEvent(input: NewEvent): Promise<CalEvent> {
+  return j(await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }));
+}

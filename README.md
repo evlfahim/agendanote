@@ -58,6 +58,27 @@ The Electron main process (`electron/main.cjs`) starts the backend in-process on
 
 Note: running as root on Linux requires `--no-sandbox` (e.g. `release/linux-unpacked/agendanote --no-sandbox`); normal desktop users do not need this.
 
+## Creating events (API)
+`POST /api/events` creates a local event. The request body is JSON:
+
+```json
+{
+  "title": "Standup",
+  "start_time": "2026-11-26T09:00:00",
+  "end_time": "2026-11-26T09:30:00",
+  "description": "optional",
+  "location": "optional",
+  "attendees": ["alice@example.com", "bob@example.com"]
+}
+```
+
+- Required: `title`, `start_time`, `end_time` (ISO-like local datetime strings, e.g. `2026-11-26T09:00:00`).
+- Optional: `description`, `location`, `attendees` (array of strings).
+- Returns `201` with the created event (`id`, `title`, `start_time`, `end_time`, `location`, `attendees` as an array, `source: "local"`, `created_at`, `updated_at`).
+- `PUT /api/events/:id` accepts the same fields (all optional; missing fields keep existing values).
+- `DELETE /api/events/:id` cascades: removes the event's notes, memos (rows + audio files), summaries and links in one transaction.
+- The frontend exposes the same contract via `createEvent()` in `frontend/src/api.ts` and a "+ New event" button in the header.
+
 ## Importing ICS calendars
 Events can be imported from an `.ics` file (e.g. exported from Google Calendar, Apple Calendar, or any CalDAV client).
 
