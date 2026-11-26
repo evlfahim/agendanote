@@ -33,5 +33,5 @@ TypeScript + Node (Express/Fastify) backend, React + Vite frontend, SQLite (bett
 - [x] 7. Integrate local LLM (Ollama) for summaries: input transcript/notes, output structured summary (decisions, action items); test with a mock LLM and a real local model
 - [x] 8. Build daily-note rollup: events + memos + summaries for the day, with one-click links; test rollup generation
 - [x] 9. Add search across notes/memos/summaries (SQLite FTS5) and keyboard navigation; test search queries
-- [ ] 10. Package as desktop app with Electron (or Tauri), offline packaging, auto-updater-free build; verify offline launch
+- [x] 10. Package as desktop app with Electron (or Tauri), offline packaging, auto-updater-free build; verify offline launch
 - [ ] 11. Write README: install, run dev, run desktop, configure Ollama, import ICS, and how to wrap the core logic (schema/API/LLM service) as an Obsidian plugin later
