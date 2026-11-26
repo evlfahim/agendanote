@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import NotePanel from '../src/components/NotePanel';
 import type { CalEvent } from '../src/api';
 vi.mock('../src/components/MemoRecorder', () => ({ default: () => <div data-testid="memo-recorder" /> }));
+vi.mock('../src/components/SummaryPanel', () => ({ default: () => <div data-testid="summary-panel" /> }));
 
 const ev: CalEvent = { id: 'e1', title: 'Standup', description: '', start_time: '2026-11-30T09:00:00', end_time: '2026-11-30T09:30:00', location: '', attendees: ['a@x.com'], source: 'local' };
 

@@ -35,3 +35,13 @@ export async function deleteMemo(id: string): Promise<void> {
   await fetch(`/api/memos/${id}`, { method: 'DELETE' });
 }
 export function memoAudioUrl(id: string): string { return `/api/memos/${id}/audio`; }
+export interface Summary {
+  id: string; event_id: string; note_id: string | null; transcript: string;
+  summary_md: string; decisions: string[]; action_items: string[]; model: string; created_at: string;
+}
+export async function createSummary(eventId: string, body: { transcript?: string; notes?: string }): Promise<Summary> {
+  return j(await fetch(`/api/events/${eventId}/summaries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+}
+export async function listSummaries(eventId: string): Promise<{ summaries: Summary[] }> {
+  return j(await fetch(`/api/events/${eventId}/summaries`));
+}

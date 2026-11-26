@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CalEvent, Note } from '../api';
 import { getOrCreateNote, updateNote } from '../api';
 import MemoRecorder from './MemoRecorder';
+import SummaryPanel from './SummaryPanel';
 
 interface Props { event: CalEvent | null; }
 
@@ -45,6 +46,7 @@ export default function NotePanel({ event }: Props) {
         <>
           <textarea className="note-body" value={body} onChange={e => setBody(e.target.value)} rows={18} />
           <MemoRecorder eventId={event.id} />
+          <SummaryPanel eventId={event.id} />
           <div className="note-actions">
             <button onClick={save} disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : 'Save'}</button>
             {status === 'saved' && <span className="saved">Saved</span>}

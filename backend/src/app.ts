@@ -3,9 +3,11 @@ import type Database from 'better-sqlite3';
 import { registerEvents } from './routes/events.js';
 import { registerNotes } from './routes/notes.js';
 import { registerMemos } from './routes/memos.js';
+import { registerSummaries } from './routes/summaries.js';
+import { defaultLLMClient, type LLMClient } from './llm.js';
 import multipart from '@fastify/multipart';
 
-export async function buildApp(db?: Database.Database, opts?: { memoDir?: string }): Promise<FastifyInstance> {
+export async function buildApp(db?: Database.Database, opts?: { memoDir?: string; llm?: LLMClient }): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   await app.register(multipart, { limits: { fileSize: 50 * 1024 * 1024 } });
 
@@ -15,6 +17,7 @@ export async function buildApp(db?: Database.Database, opts?: { memoDir?: string
     registerEvents(app, db);
     registerNotes(app, db);
     registerMemos(app, db, opts?.memoDir);
+    registerSummaries(app, db, opts?.llm ?? defaultLLMClient());
   }
 
   return app;

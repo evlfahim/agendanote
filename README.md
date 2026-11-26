@@ -29,3 +29,14 @@ SQLite via better-sqlite3. Schema lives in `backend/src/db/schema.ts` (versioned
 - `npm run seed -w backend -- <path>` — insert sample events/notes/memos/summaries (idempotent)
 
 Tables: `events`, `notes`, `memos`, `summaries`, `links`, `schema_migrations`. Foreign keys enforced; notes link to events both ways via `links`.
+
+## Local LLM summaries (Ollama)
+Summaries are generated fully offline via a local Ollama server.
+
+1. Install Ollama (https://ollama.com) and pull a model, e.g. `ollama pull llama3.2`.
+2. Start it (`ollama serve`) — default host `http://localhost:11434`.
+3. Configure via env: `OLLAMA_HOST` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `llama3.2`).
+4. In the app, open an event note, paste a transcript/notes into the "Meeting summary" panel and click "Generate summary".
+
+The backend exposes `POST /api/events/:id/summaries` (body: `{ transcript?, notes? }`), `GET /api/events/:id/summaries`, `GET /api/summaries/:id`.
+Tests use a deterministic `MockLLMClient`; no network or model is required for the test suite.

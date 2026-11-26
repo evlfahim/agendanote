@@ -48,3 +48,8 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color
 .memo-meta { font-size: 12px; color: #6b7280; }
 .memo-del { background: none; border: 1px solid #e5e7eb; border-radius: 4px; padding: 2px 8px; cursor: pointer; color: #dc2626; }
 .memo-empty { color: #9ca3af; font-size: 13px; }
+.summary-panel { margin-top: 1rem; border-top: 1px solid #e5e7eb; padding-top: 0.75rem; }
+.summary-transcript { width: 100%; font-family: inherit; font-size: 0.85rem; padding: 0.4rem; border: 1px solid #d1d5db; border-radius: 4px; }
+.summary-item { margin-top: 0.75rem; padding: 0.5rem; background: #f9fafb; border-radius: 6px; }
+.summary-meta { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.25rem; }
+.summary-md { white-space: pre-wrap; font-size: 0.9rem; }
